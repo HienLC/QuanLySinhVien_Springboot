@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý sinh viên</title>
+    <link th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}" rel="stylesheet">
+    <link th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.css}" rel="stylesheet">
+    <link th:href="@{/assets/vendor/simple-datatables/style.css}" rel="stylesheet">
+    <link th:href="@{/assets/css/style.css}" rel="stylesheet">
+</head>
+
+<body>
+    <header id="header" class="header fixed-top d-flex align-items-center">
+        <div class="d-flex align-items-center justify-content-between">
+            <a th:href="@{/}" class="logo d-flex align-items-center">
+                <span class="d-none d-lg-block">Trang Quản Trị</span>
+            </a>
+            <i class="bi bi-list toggle-sidebar-btn" title="Menu"></i>
+        </div>
+        <nav class="header-nav ms-auto">
+            <ul class="d-flex align-items-center">
+
+                <li class="nav-item dropdown pe-3">
+                    <a class="nav-link nav-profile d-flex align-items-center pe-0" href="#" data-bs-toggle="dropdown">
+                        <img th:src="@{/assets/img/profile-img.jpg}" alt="Profile" class="rounded-circle">
+                        <span class="d-none d-md-block dropdown-toggle ps-2">Quản trị viên</span>
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow profile">
+                        <li class="dropdown-header">
+                            <h6>Quản trị viên</h6>
+                            <span>Hệ thống quản lý</span>
+                        </li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center" th:href="@{/logout}">
+                                <i class="bi bi-box-arrow-right"></i>
+                                <span>Sign Out</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <aside id="sidebar" class="sidebar">
+        <ul class="sidebar-nav" id="sidebar-nav">
+
+            <li class="nav-item">
+                <a class="nav-link collapsed" th:href="@{/}">
+                    <i class="bi bi-grid"></i><span>Trang chủ</span>
+                </a>
+            </li>
+
+            <li class="nav-heading">Danh mục quản lý</li>
+
+            <li class="nav-item">
+                <a class="nav-link collapsed" th:href="@{/students}">
+                    <i class="bi bi-person"></i><span>Quản lý Sinh viên</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link collapsed" th:href="@{/majors}">
+                    <i class="bi bi-journal-text"></i><span>Quản lý Chuyên ngành</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link collapsed" th:href="@{/classrooms}">
+                    <i class="bi bi-door-open"></i><span>Quản lý Lớp học</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link collapsed" th:href="@{/academic-years}">
+                    <i class="bi bi-calendar-event"></i><span>Quản lý Khóa học</span>
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <main id="main" class="main">
+        <div class="pagetitle">
+            <h1>Quản lý Sinh viên</h1>
+            <nav>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">Trang chủ</a></li>
+                    <li class="breadcrumb-item active">Sinh viên</li>
+                </ol>
+            </nav>
+        </div>
+        <section class="section">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Danh sách sinh viên</h5>
+                    <button type="button" class="btn btn-primary mb-3" onclick="showAddModal()">
+                        <i class="bi bi-plus-circle me-1"></i> Thêm mới
+                    </button>
+                    <table class="table datatable">
+                        <thead>
+                            <tr>
+                                <th>Mã SV</th>
+                                <th>Họ tên</th>
+                                <th>Lớp</th>
+                                <th>Chuyên ngành</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="s : ${students}">
+                                <td th:text="${s.studentCode}" class="fw-bold text-primary"></td>
+                                <td th:text="${s.fullName}"></td>
+                                <td th:text="${s.classroom != null ? s.classroom.className : s.className}"></td>
+                                <td th:text="${s.major != null ? s.major.majorName : 'N/A'}"></td>
+                                <td>
+                                    <button class="btn btn-info btn-sm text-white"
+                                        th:onclick="'viewStudent(' + ${s.id} + ')'" title="Xem"><i
+                                            class="bi bi-eye"></i></button>
+                                    <button class="btn btn-warning btn-sm text-white"
+                                        th:onclick="'editStudent(' + ${s.id} + ')'" title="Sửa"><i
+                                            class="bi bi-pencil"></i></button>
+                                    <a th:href="@{/students/delete/{id}(id=${s.id})}" class="btn btn-danger btn-sm"
+                                        onclick="return confirm('Xóa sinh viên này?')" title="Xóa"><i
+                                            class="bi bi-trash"></i></a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal fade" id="studentModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <form th:action="@{/students/save}" th:object="${student}" method="post" id="studentForm">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modalTitle">Thông tin sinh viên</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                            title="Đóng"></button>
+                    </div>
+                    <div class="modal-body row g-3">
+                        <input type="hidden" th:field="*{id}" id="s_id">
+                        <h6 class="fw-bold border-bottom pb-2 mb-3 text-primary"><i class="bi bi-person-circle"></i>
+                            Thông tin cơ bản</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label">Mã sinh viên</label>
+                                <input type="text" th:field="*{studentCode}" class="form-control" id="s_code"
+                                    placeholder="Nhập mã sinh viên" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Họ và tên</label>
+                                <input type="text" th:field="*{fullName}" class="form-control" id="s_name"
+                                    placeholder="Nhập họ và tên" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Giới tính</label>
+                                <select th:field="*{gender}" class="form-select" id="s_gender" title="Chọn giới tính">
+                                    <option value="">Chọn giới tính</option>
+                                    <option value="Nam">Nam</option>
+                                    <option value="Nữ">Nữ</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Ngày sinh</label>
+                                <input type="date" th:field="*{birthYear}" class="form-control" id="s_birth"
+                                    placeholder="Chọn ngày sinh">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Số CCCD</label>
+                                <input type="text" th:field="*{idCard}" class="form-control" id="s_card"
+                                    placeholder="Nhập CCCD">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Địa chỉ</label>
+                                <input type="text" th:field="*{address}" class="form-control" id="s_address"
+                                    placeholder="Nhập địa chỉ">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Số điện thoại</label>
+                                <input type="text" th:field="*{phoneNumber}" class="form-control" id="s_phone"
+                                    placeholder="Nhập số điện thoại">
+                            </div>
+                        </div>
+
+                        <h6 class="fw-bold border-bottom pb-2 mb-3 text-primary"><i class="bi bi-envelope"></i> Thông
+                            tin ngành học</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label">Ngày nhập học</label>
+                                <input type="date" th:field="*{enrollmentDate}" class="form-control" id="s_enroll"
+                                    placeholder="Chọn ngày nhập học">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Khóa học</label>
+                                <input type="text" th:field="*{academicYear}" class="form-control" id="s_year"
+                                    placeholder="Chọn khóa học">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Lớp học</label>
+                                <select th:field="*{classroom}" class="form-select" id="s_classroom"
+                                    title="Chọn lớp học">
+                                    <option value="">-- Chọn lớp học --</option>
+                                    <option th:each="c : ${classrooms}" th:value="${c.id}" th:text="${c.className}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Chuyên ngành</label>
+                                <select th:field="*{major}" class="form-select" id="s_major" title="Chọn chuyên ngành">
+                                    <option th:each="m : ${majors}" th:value="${m.id}" th:text="${m.majorName}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Trạng thái học tập</label>
+                                <select th:field="*{status}" class="form-select" id="s_status" title="Trạng thái">
+                                    <option value="1">Đang học</option>
+                                    <option value="0">Nghỉ học</option>
+                                    <option value="2">Bảo lưu</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <h6 class="fw-bold border-bottom pb-2 mb-3 text-primary"><i class="bi bi-person-badge"></i>
+                            Thông tin tài khoản</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Email</label>
+                                <input type="email" th:field="*{emailAccount}" class="form-control" id="s_email"
+                                    placeholder="Nhập Email">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Mật khẩu</label>
+                                <input type="password" th:field="*{emailPassword}" class="form-control" id="s_pass"
+                                    placeholder="Nhập mật khẩu">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary" id="btnSave">Lưu</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script th:src="@{/assets/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/assets/vendor/simple-datatables/simple-datatables.js}"></script>
+    <script th:src="@{/assets/js/main.js}"></script>
+    <script>
+        const sModal = new bootstrap.Modal(document.getElementById('studentModal'));
+
+        function toggleFormReadOnly(isReadOnly) {
+            const form = document.getElementById('studentForm');
+            if (!form) return;
+            const inputs = form.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+                if (input.id !== 's_id' && !input.classList.contains('btn-close')) {
+                    if (input.tagName === 'SELECT') {
+                        input.disabled = isReadOnly;
+                    } else {
+                        input.readOnly = isReadOnly;
+                    }
+                    input.style.backgroundColor = isReadOnly ? "#e9ecef" : "#ffffff";
+                }
+            });
+        }
+
+        function showAddModal() {
+            document.getElementById('studentForm').reset();
+            document.getElementById('s_id').value = "";
+            document.getElementById('modalTitle').innerText = "Thêm sinh viên mới";
+            document.getElementById('btnSave').style.display = "block";
+            toggleFormReadOnly(false);
+            sModal.show();
+        }
+        function viewStudent(id) {
+            fetch('/students/api/' + id).then(res => res.json()).then(data => {
+                fillForm(data);
+                document.getElementById('modalTitle').innerText = "Chi tiết sinh viên (Chỉ xem)";
+                document.getElementById('btnSave').style.display = "none";
+                toggleFormReadOnly(true);
+                sModal.show();
+            })
+                .catch(err => console.error("Lỗi lấy dữ liệu:", err));
+        }
+        function editStudent(id) {
+            fetch('/students/api/' + id).then(res => res.json()).then(data => {
+                fillForm(data);
+                document.getElementById('modalTitle').innerText = "Sửa sinh viên";
+                document.getElementById('btnSave').style.display = "block";
+                toggleFormReadOnly(false);
+                sModal.show();
+            })
+                .catch(err => console.error("Lỗi lấy dữ liệu:", err));
+        }
+        function fillForm(data) {
+            // 1. Gán các trường văn bản cơ bản
+            document.getElementById('s_id').value = data.id || "";
+            document.getElementById('s_code').value = data.studentCode || "";
+            document.getElementById('s_name').value = data.fullName || "";
+            document.getElementById('s_gender').value = data.gender || "";
+            document.getElementById('s_birth').value = data.birthYear || "";
+            document.getElementById('s_card').value = data.idCard || "";
+            document.getElementById('s_phone').value = data.phoneNumber || "";
+            document.getElementById('s_address').value = data.address || "";
+            document.getElementById('s_email').value = data.emailAccount || "";
+            document.getElementById('s_pass').value = data.emailPassword || "";
+            document.getElementById('s_enroll').value = data.enrollmentDate || "";
+            document.getElementById('s_year').value = data.academicYear || "";
+
+            // 2. Gán giá trị cho Combobox Lớp học (Sử dụng ID từ đối tượng classroom)
+            const classroomId = (data.classroom && data.classroom.id) ? data.classroom.id : "";
+            const classroomSelect = document.getElementById('s_classroom');
+            if (classroomSelect) {
+                classroomSelect.value = classroomId;
+            }
+
+            // 3. Gán giá trị cho Combobox Chuyên ngành (Sử dụng ID từ đối tượng major)
+            const majorId = (data.major && data.major.id) ? data.major.id : "";
+            const majorSelect = document.getElementById('s_major');
+            if (majorSelect) {
+                majorSelect.value = majorId;
+            }
+
+            // 4. Gán trạng thái (status)
+            const statusSelect = document.getElementById('s_status');
+            if (statusSelect) {
+                statusSelect.value = data.status !== null ? data.status : 1;
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý lớp học</title>
+    <link th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}" rel="stylesheet">
+    <link th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.css}" rel="stylesheet">
+    <link th:href="@{/assets/vendor/simple-datatables/style.css}" rel="stylesheet">
+    <link th:href="@{/assets/css/style.css}" rel="stylesheet">
+</head>
+
+<body>
+    <header id="header" class="header fixed-top d-flex align-items-center">
+        <div class="d-flex align-items-center justify-content-between">
+            <a th:href="@{/}" class="logo d-flex align-items-center">
+                <span class="d-none d-lg-block">Trang Quản Trị</span>
+            </a>
+            <i class="bi bi-list toggle-sidebar-btn" title="Menu"></i>
+        </div>
+        <nav class="header-nav ms-auto">
+            <ul class="d-flex align-items-center">
+                <li class="nav-item dropdown pe-3">
+                    <a class="nav-link nav-profile d-flex align-items-center pe-0" href="#" data-bs-toggle="dropdown">
+                        <img th:src="@{/assets/img/profile-img.jpg}" alt="Profile" class="rounded-circle">
+                        <span class="d-none d-md-block dropdown-toggle ps-2">Quản trị viên</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow profile">
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center" th:href="@{/logout}">
+                                <i class="bi bi-box-arrow-right"></i><span>Sign Out</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <aside id="sidebar" class="sidebar">
+        <ul class="sidebar-nav" id="sidebar-nav">
+
+            <li class="nav-item">
+                <a class="nav-link collapsed" th:href="@{/}">
+                    <i class="bi bi-grid"></i><span>Trang chủ</span>
+                </a>
+            </li>
+
+            <li class="nav-heading">Danh mục quản lý</li>
+
+            <li class="nav-item">
+                <a class="nav-link collapsed" th:href="@{/students}">
+                    <i class="bi bi-person"></i><span>Quản lý Sinh viên</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link collapsed" th:href="@{/majors}">
+                    <i class="bi bi-journal-text"></i><span>Quản lý Chuyên ngành</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link collapsed" th:href="@{/classrooms}">
+                    <i class="bi bi-door-open"></i><span>Quản lý Lớp học</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link collapsed" th:href="@{/academic-years}">
+                    <i class="bi bi-calendar-event"></i><span>Quản lý Khóa học</span>
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <main id="main" class="main">
+        <div class="pagetitle">
+            <h1>Quản lý Lớp học</h1>
+            <nav>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">Trang chủ</a></li>
+                    <li class="breadcrumb-item active">Lớp học</li>
+                </ol>
+            </nav>
+        </div>
+
+        <section class="section">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Danh mục lớp học</h5>
+
+                    <div th:if="${message}" th:class="${'alert alert-' + messageType + ' alert-dismissible fade show'}"
+                        role="alert">
+                        <i
+                            th:class="${messageType == 'success' ? 'bi bi-check-circle me-1' : 'bi bi-exclamation-octagon me-1'}"></i>
+                        <span th:text="${message}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+
+                    <button type="button" class="btn btn-primary mb-3" onclick="showAddClassModal()">
+                        <i class="bi bi-plus-circle me-1"></i> Thêm mới
+                    </button>
+
+                    <table class="table datatable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Tên lớp</th>
+                                <th class="text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="c : ${classrooms}">
+                                <td th:text="${c.id}" class="fw-bold text-primary"></td>
+                                <td th:text="${c.className}"></td>
+                                <td class="text-center">
+                                    <button class="btn btn-warning btn-sm text-white"
+                                        th:onclick="'editClassroom(' + ${c.id} + ')'" title="Sửa">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <a th:href="@{/classrooms/delete/{id}(id=${c.id})}" class="btn btn-danger btn-sm"
+                                        onclick="return confirm('Bạn có chắc chắn muốn xóa lớp này?')" title="Xóa">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal fade" id="classModal" tabindex="-1">
+        <div class="modal-dialog">
+            <form th:action="@{/classrooms/save}" th:object="${classroom}" method="post" id="classForm">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modalTitle">Thông tin lớp học</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                            title="Đóng"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" th:field="*{id}" id="c_id">
+                        <div class="col-12">
+                            <label class="form-label">Tên lớp học</label>
+                            <input type="text" th:field="*{className}" class="form-control" id="c_name"
+                                placeholder="Ví dụ: CNTT K21" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">Lưu</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script th:src="@{/assets/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/assets/vendor/simple-datatables/simple-datatables.js}"></script>
+    <script th:src="@{/assets/js/main.js}"></script>
+
+    <script>
+        const cModal = new bootstrap.Modal(document.getElementById('classModal'));
+
+        function showAddClassModal() {
+            document.getElementById('classForm').reset();
+            document.getElementById('c_id').value = "";
+            document.getElementById('modalTitle').innerText = "Thêm lớp học mới";
+            cModal.show();
+        }
+
+        function editClassroom(id) {
+            fetch('/classrooms/api/' + id)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('c_id').value = data.id;
+                    document.getElementById('c_name').value = data.className;
+                    document.getElementById('modalTitle').innerText = "Chỉnh sửa lớp học";
+                    cModal.show();
+                });
+        }
+    </script>
+</body>
+
+</html>

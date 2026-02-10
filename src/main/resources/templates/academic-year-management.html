@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Khóa học</title>
+    <link th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}" rel="stylesheet">
+    <link th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.css}" rel="stylesheet">
+    <link th:href="@{/assets/vendor/simple-datatables/style.css}" rel="stylesheet">
+    <link th:href="@{/assets/css/style.css}" rel="stylesheet">
+</head>
+
+<body>
+    <header id="header" class="header fixed-top d-flex align-items-center">
+        <div class="d-flex align-items-center justify-content-between">
+            <a th:href="@{/}" class="logo d-flex align-items-center">
+                <span class="d-none d-lg-block">Trang Quản Trị</span>
+            </a>
+            <i class="bi bi-list toggle-sidebar-btn" title="Menu"></i>
+        </div>
+        <nav class="header-nav ms-auto">
+            <ul class="d-flex align-items-center">
+
+                <li class="nav-item dropdown pe-3">
+                    <a class="nav-link nav-profile d-flex align-items-center pe-0" href="#" data-bs-toggle="dropdown">
+                        <img th:src="@{/assets/img/profile-img.jpg}" alt="Profile" class="rounded-circle">
+                        <span class="d-none d-md-block dropdown-toggle ps-2">Quản trị viên</span>
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow profile">
+                        <li class="dropdown-header">
+                            <h6>Quản trị viên</h6>
+                            <span>Hệ thống quản lý</span>
+                        </li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center" th:href="@{/logout}">
+                                <i class="bi bi-box-arrow-right"></i>
+                                <span>Sign Out</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <aside id="sidebar" class="sidebar">
+        <ul class="sidebar-nav" id="sidebar-nav">
+            <li class="nav-item"><a class="nav-link collapsed" th:href="@{/}"><i class="bi bi-grid"></i><span>Trang
+                        chủ</span></a></li>
+            <li class="nav-heading">Danh mục quản lý</li>
+            <li class="nav-item"><a class="nav-link collapsed" th:href="@{/students}"><i
+                        class="bi bi-person"></i><span>Quản lý Sinh viên</span></a></li>
+            <li class="nav-item"><a class="nav-link collapsed" th:href="@{/majors}"><i
+                        class="bi bi-journal-text"></i><span>Quản lý Chuyên ngành</span></a></li>
+            <li class="nav-item"><a class="nav-link collapsed" th:href="@{/classrooms}"><i
+                        class="bi bi-door-open"></i><span>Quản lý Lớp học</span></a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/academic-years}"><i
+                        class="bi bi-calendar-event"></i><span>Quản lý Khóa học</span></a></li>
+        </ul>
+    </aside>
+
+    <main id="main" class="main">
+        <div class="pagetitle">
+            <h1>Quản lý Khóa học</h1>
+            <nav>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">Trang chủ</a></li>
+                    <li class="breadcrumb-item active">Khóa học</li>
+                </ol>
+            </nav>
+        </div>
+
+        <section class="section">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Danh mục các khóa học</h5>
+                    <button type="button" class="btn btn-primary mb-3" onclick="showAddModal()">
+                        <i class="bi bi-plus-circle me-1"></i> Thêm mới
+                    </button>
+
+                    <table class="table datatable">
+                        <thead>
+                            <tr>
+                                <th style="width: 15%;">ID</th>
+                                <th>Tên Khóa học (Niên khóa)</th>
+                                <th style="width: 25%;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="y : ${years}">
+                                <td th:text="${y.id}"></td>
+                                <td th:text="${y.yearName}" class="fw-bold text-success"></td>
+                                <td>
+                                    <button class="btn btn-warning btn-sm text-white"
+                                        th:onclick="'editYear(' + ${y.id} + ')'" title="Sửa">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <a th:href="@{/academic-years/delete/{id}(id=${y.id})}"
+                                        class="btn btn-danger btn-sm"
+                                        onclick="return confirm('Xóa khóa học này sẽ ảnh hưởng đến dữ liệu sinh viên. Bạn chắc chứ?')"
+                                        title="Xóa">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal fade" id="yearModal" tabindex="-1">
+        <div class="modal-dialog">
+            <form th:action="@{/academic-years/save}" th:object="${academicYear}" method="post">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modalTitle">Thông tin khóa học</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" th:field="*{id}" id="y_id">
+                        <div class="col-12">
+                            <label class="form-label">Tên khóa học / Niên khóa</label>
+                            <input type="text" th:field="*{yearName}" class="form-control" id="y_name"
+                                placeholder="Ví dụ: Khóa 21 hoặc 2021-2025" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">Lưu</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script th:src="@{/assets/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/assets/vendor/simple-datatables/simple-datatables.js}"></script>
+    <script th:src="@{/assets/js/main.js}"></script>
+    <script>
+        const yearModal = new bootstrap.Modal(document.getElementById('yearModal'));
+
+        function showAddModal() {
+            document.getElementById('y_id').value = "";
+            document.getElementById('y_name').value = "";
+            document.getElementById('modalTitle').innerText = "Thêm khóa học mới";
+            yearModal.show();
+        }
+
+        function editYear(id) {
+            fetch('/academic-years/api/' + id)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('y_id').value = data.id;
+                    document.getElementById('y_name').value = data.yearName;
+                    document.getElementById('modalTitle').innerText = "Cập nhật khóa học";
+                    yearModal.show();
+                })
+                .catch(err => alert("Lỗi tải dữ liệu khóa học!"));
+        }
+    </script>
+</body>
+
+</html>
